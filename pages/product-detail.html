@@ -1,0 +1,379 @@
+<!--
+    Product Detail Page Shell
+    ─────────────────────────
+    This file is intentionally minimal: it is a mount point only.
+    All rendering, data-fetching, and interaction is handled by:
+      → src/views/ProductDetail/ProductDetailView.js
+
+    Architecture note:
+      Inline <script> tags injected via innerHTML are NOT executed by modern
+      browsers (security policy). Page logic must live in proper ES Modules.
+-->
+
+<!-- Page-scoped stylesheet loaded once when this fragment is mounted -->
+<link rel="stylesheet" href="/src/views/ProductDetail/product-detail.css">
+
+<!-- Mount point — ProductDetailView renders everything inside this element -->
+<div id="pdp-mount"></div>
+
+<script type="module">
+    import ProductDetailView from '/src/views/ProductDetail/ProductDetailView.js';
+
+    // Instantiate the view, passing the mount point as the container
+    const view = new ProductDetailView(document.getElementById('pdp-mount'));
+
+    // Mount triggers data fetching and full page render
+    view.mount();
+
+    // Router lifecycle: called when navigating away from this page
+    // (only relevant if your Router.js calls view.destroy() on route change)
+    window.__currentView = view;
+</script>
+        <div class="skeleton" style="aspect-ratio: 3/4; width: 100%; border-radius:var(--radius-md);"></div>
+        <div style="padding-top:var(--space-4);">
+            <div class="skeleton-title" style="width: 80%; height: 2rem;"></div>
+            <div class="skeleton-text" style="width: 30%; height: 1.5rem; margin-top:var(--space-4);"></div>
+            <div class="skeleton-text" style="width: 100%; height: 6rem; margin-top:var(--space-4);"></div>
+            <div class="skeleton-img" style="width:100%; height:50px; margin-top:var(--space-8);"></div>
+        </div>
+    </div>
+
+    <!-- Main Content Container Injection Point -->
+    <div id="product-content" class="product-detail-grid" style="display:none; gap: var(--space-8);">
+        <!-- Injected via JS -->
+    </div>
+
+</div>
+
+<!-- Size Advisor Modal -->
+<div id="size-advisor-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>مستشار المقاسات الذكي</h3>
+            <button class="icon-btn close-modal-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p>أدخل قياساتك وسنقوم بترشيح المقاس الأنسب لك بدقة.</p>
+            <form id="size-advisor-form">
+                <div style="margin-bottom:var(--space-4);">
+                    <label style="display:block; margin-bottom:var(--space-2);">الطول (سم)</label>
+                    <input type="number" id="user-height" required min="100" max="250" class="en-num">
+                </div>
+                <div style="margin-bottom:var(--space-4);">
+                    <label style="display:block; margin-bottom:var(--space-2);">الوزن (كجم)</label>
+                    <input type="number" id="user-weight" required min="30" max="200" class="en-num">
+                </div>
+                <div style="margin-bottom:var(--space-6);">
+                    <label style="display:block; margin-bottom:var(--space-2);">منطقة الصدر (سم) - اختياري</label>
+                    <input type="number" id="user-chest" class="en-num">
+                </div>
+                <button type="submit" class="btn btn-primary w-full">احسب مقاسي</button>
+            </form>
+
+            <div id="size-result"
+                style="display:none; margin-top:var(--space-6); padding:var(--space-4); background-color:var(--clr-surface); border:1px solid var(--clr-border); border-radius:var(--radius-md); text-align:center;">
+                <p>المقاس الأنسب لك هو:</p>
+                <h2 id="recommended-size" class="en-num" style="color:var(--clr-accent); margin:0;">M</h2>
+                <button id="apply-size-btn" class="btn btn-outline w-full mt-4">اختيار هذا المقاس</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 768px) {
+        .product-detail-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .gallery-main {
+        width: 100%;
+        aspect-ratio: 3/4;
+        object-fit: cover;
+        border-radius: var(--radius-md);
+        background-color: var(--clr-surface);
+    }
+
+    .gallery-thumbnails {
+        display: flex;
+        gap: var(--space-2);
+        margin-top: var(--space-4);
+        overflow-x: auto;
+        padding-bottom: var(--space-2);
+    }
+
+    .gallery-thumb {
+        width: 80px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: border-color var(--transition-fast);
+    }
+
+    .gallery-thumb.active {
+        border-color: var(--clr-accent);
+    }
+
+    .size-btn {
+        padding: var(--space-2) var(--space-4);
+        border: 1px solid var(--clr-border);
+        background-color: var(--clr-surface);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        font-family: var(--font-en);
+        font-weight: bold;
+        transition: all var(--transition-fast);
+    }
+
+    .size-btn.active {
+        border-color: var(--clr-accent);
+        background-color: var(--clr-accent);
+        color: var(--clr-bg);
+    }
+
+    .size-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        text-decoration: line-through;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: var(--space-4);
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-content {
+        background-color: var(--clr-bg);
+        width: 100%;
+        max-width: 450px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        padding: var(--space-6);
+        position: relative;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: var(--space-4);
+        border-bottom: 1px solid var(--clr-border);
+        padding-bottom: var(--space-4);
+    }
+</style>
+
+<script>
+    import api from '../js/api.js';
+    import CONFIG from '../js/config.js';
+    import { addToCart } from '../js/cart.js'; // Will be created next
+    import { recommendSize } from '../js/size-advisor.js'; // Will be created next
+
+    (async function initProductDetail() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+
+        const skeleton = document.getElementById('product-skeleton');
+        const content = document.getElementById('product-content');
+
+        if (!productId) {
+            content.innerHTML = '<div style="grid-column: 1/-1;">عذراً، المنتج غير موجود. <a href="/products" data-link>العودة للمنتجات</a></div>';
+            skeleton.style.display = 'none';
+            content.style.display = 'grid';
+            return;
+        }
+
+        try {
+            const product = await api.getProduct(productId);
+
+            // Render HTML
+            const images = product.images || [];
+            const mainImg = images.length > 0 ? images[0].src : '/placeholder.jpg';
+            const thumbsHTML = images.length > 1 ? images.map((img, i) => `
+                <img src="${img.src}" class="gallery-thumb ${i === 0 ? 'active' : ''}" onclick="document.getElementById('main-gallery-img').src='${img.src}'; document.querySelectorAll('.gallery-thumb').forEach(t=>t.classList.remove('active')); this.classList.add('active');">
+            `).join('') : '';
+
+            // Extract sizes from attributes if any
+            let sizes = ['S', 'M', 'L', 'XL', 'XXL']; // Fallback sizes
+            const sizeAttr = product.attributes.find(a => a.name.toLowerCase() === 'size' || a.name === 'المقاس');
+            if (sizeAttr && sizeAttr.options) {
+                sizes = sizeAttr.options;
+            }
+
+            const sizesHTML = sizes.map(s => `<button class="size-btn" data-size="${s}">${s}</button>`).join('');
+
+            let priceHTML = `<span class="en-num" style="font-size:var(--text-3xl); font-weight:800;">${product.price || product.regular_price}</span> <span style="font-size:var(--text-lg);">${CONFIG.CURRENCY_SYMBOL}</span>`;
+            if (product.on_sale && product.regular_price) {
+                priceHTML = `
+                    <span class="en-num" style="font-size:var(--text-3xl); font-weight:800; color:var(--clr-error);">${product.price}</span> 
+                    <span style="font-size:var(--text-lg); color:var(--clr-error);">${CONFIG.CURRENCY_SYMBOL}</span>
+                    <span class="en-num" style="text-decoration:line-through; color:var(--clr-text-muted); margin-right:var(--space-4);">${product.regular_price}</span>
+                `;
+            }
+
+            content.innerHTML = `
+                <!-- Gallery Section -->
+                <div>
+                    <img id="main-gallery-img" src="${mainImg}" alt="${product.name}" class="gallery-main">
+                    <div class="gallery-thumbnails">
+                        ${thumbsHTML}
+                    </div>
+                </div>
+                
+                <!-- Details Section -->
+                <div>
+                    <div style="font-size:var(--text-xs); color:var(--clr-text-muted); margin-bottom:var(--space-2); text-transform:uppercase;">
+                        ${product.categories.map(c => c.name).join(', ')}
+                    </div>
+                    <h1 style="font-size:var(--text-2xl); margin-bottom:var(--space-2);">${product.name}</h1>
+                    
+                    <div style="margin: var(--space-4) 0; display:flex; align-items:center;">
+                        ${priceHTML}
+                    </div>
+                    
+                    <div style="margin-bottom:var(--space-6); color:var(--clr-text-muted); line-height:1.8;">
+                        ${product.short_description || product.description || 'لا يوجد وصف متاح لهذا المنتج.'}
+                    </div>
+
+                    ${product.stock_status === 'instock' && product.stock_quantity > 0 && product.stock_quantity < 5 ?
+                    `<div style="color:var(--clr-error); background:rgba(239, 68, 68, 0.1); padding:var(--space-2); border-radius:var(--radius-sm); margin-bottom:var(--space-4); font-weight:bold;">
+                            🔥 سارع بالشراء! متبقي ${product.stock_quantity} قطع فقط في المخزن.
+                        </div>` : ''}
+
+                    <!-- Size Selection -->
+                    <div style="margin-bottom:var(--space-6);">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:var(--space-2);">
+                            <span style="font-weight:bold;">المقاس: <span id="selected-size-label" style="font-family:var(--font-en); color:var(--clr-accent);">لم يتم التحديد</span></span>
+                            <button id="open-size-advisor" class="btn btn-ghost" style="padding:0; color:var(--clr-accent); text-decoration:underline;">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:16px; height:16px; margin-left:4px;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.827m-1.528 3.75l-5.877 5.827A2.652 2.652 0 014 17.25l5.877-5.827m1.528-3.75l5.877-5.827A2.652 2.652 0 0021 4H4a2.652 2.652 0 00-2.652 2.652v12.7A2.652 2.652 0 004 22h14A2.652 2.652 0 0021 19.348V4H4" />
+                                </svg>
+                                لا تعرف مقاسك؟
+                            </button>
+                        </div>
+                        <div style="display:flex; gap:var(--space-2); flex-wrap:wrap;">
+                            ${sizesHTML}
+                        </div>
+                    </div>
+
+                    <!-- Quantity and Add to Cart -->
+                    <div style="display:flex; gap:var(--space-4); margin-bottom:var(--space-8);">
+                        <div style="display:flex; border:1px solid var(--clr-border); border-radius:var(--radius-md); overflow:hidden; width:120px;">
+                            <button id="qty-minus" class="icon-btn" style="border-radius:0; width:40px; background:var(--clr-surface);">-</button>
+                            <input type="number" id="qty-input" value="1" min="1" max="10" class="en-num" style="border:none; border-radius:0; text-align:center; padding:0; height:100%;">
+                            <button id="qty-plus" class="icon-btn" style="border-radius:0; width:40px; background:var(--clr-surface);">+</button>
+                        </div>
+                        
+                        <button id="add-to-cart-main" class="btn btn-primary" style="flex:1;" ${product.stock_status === 'outofstock' ? 'disabled' : ''}>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width:20px;height:20px;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                            </svg>
+                            ${product.stock_status === 'outofstock' ? 'غير متوفر' : 'أضف للسلة'}
+                        </button>
+                    </div>
+
+                    <!-- Product Meta -->
+                    <div style="border-top:1px solid var(--clr-border); padding-top:var(--space-4); color:var(--clr-text-muted); font-size:var(--text-sm);">
+                        <p style="margin-bottom:var(--space-1);">التصنيف: <a href="/products?category=${product.categories[0]?.slug || ''}" data-link style="color:var(--clr-accent);">${product.categories[0]?.name || ''}</a></p>
+                        ${product.sku ? `<p class="en-num" style="margin-bottom:0;">SKU: ${product.sku}</p>` : ''}
+                    </div>
+                </div>
+            `;
+
+            skeleton.style.display = 'none';
+            content.style.display = 'grid';
+
+            // Event Listeners for new DOM
+
+            // Sizes
+            let selectedSize = null;
+            const sizeBtns = content.querySelectorAll('.size-btn');
+            sizeBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    sizeBtns.forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+                    selectedSize = e.target.dataset.size;
+                    document.getElementById('selected-size-label').innerText = selectedSize;
+                });
+            });
+
+            // Quantities
+            const minusBtn = document.getElementById('qty-minus');
+            const plusBtn = document.getElementById('qty-plus');
+            const qtyInput = document.getElementById('qty-input');
+            minusBtn.addEventListener('click', () => { if (qtyInput.value > 1) qtyInput.value-- });
+            plusBtn.addEventListener('click', () => { if (qtyInput.value < 10) qtyInput.value++ });
+
+            // Size Advisor Modal
+            const advisorModal = document.getElementById('size-advisor-modal');
+            const openAdvisor = document.getElementById('open-size-advisor');
+            const closeAdvisor = advisorModal.querySelector('.close-modal-btn');
+
+            openAdvisor.addEventListener('click', () => advisorModal.style.display = 'flex');
+            closeAdvisor.addEventListener('click', () => advisorModal.style.display = 'none');
+
+            // Submit Size Advisor
+            document.getElementById('size-advisor-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const h = document.getElementById('user-height').value;
+                const w = document.getElementById('user-weight').value;
+                const recSize = recommendSize(h, w); // mock implementation function
+
+                document.getElementById('recommended-size').innerText = recSize;
+                document.getElementById('size-result').style.display = 'block';
+            });
+
+            document.getElementById('apply-size-btn').addEventListener('click', () => {
+                const recSize = document.getElementById('recommended-size').innerText;
+                const matchingBtn = Array.from(sizeBtns).find(b => b.dataset.size === recSize);
+                if (matchingBtn) {
+                    matchingBtn.click();
+                }
+                advisorModal.style.display = 'none';
+            });
+
+            // Add to Cart Logic
+            document.getElementById('add-to-cart-main').addEventListener('click', () => {
+                if (!selectedSize && sizeBtns.length > 0) {
+                    alert('برجاء اختيار المقاس أولاً');
+                    return;
+                }
+                addToCart({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price || product.regular_price,
+                    image: mainImg,
+                    size: selectedSize || 'One Size',
+                    quantity: parseInt(qtyInput.value)
+                });
+            });
+
+        } catch (error) {
+            console.error('Product detail error', error);
+            content.innerHTML = `<div style="grid-column: 1/-1; color:var(--clr-error);">حدث خطأ أثناء تحميل بيانات المنتج.</div>`;
+            skeleton.style.display = 'none';
+            content.style.display = 'grid';
+        }
+    })();
+</script>

@@ -1,0 +1,155 @@
+<!-- 
+    Products Listing Page (products.html)
+    Handles displaying listed products, filtering, and sorting 
+-->
+<div class="container mt-8 animation-fade-in" style="min-height: 70vh;">
+
+    <!-- Page Header & Filters -->
+    <div
+        style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; border-bottom:1px solid var(--clr-border); padding-bottom:var(--space-4); margin-bottom:var(--space-8);">
+        <div>
+            <h1 id="page-title" style="margin-bottom:var(--space-2);">جميع المنتجات</h1>
+            <p id="products-count" class="en-num" style="margin:0; font-size:var(--text-sm);">جارِ التحميل...</p>
+        </div>
+
+        <div style="display:flex; gap:var(--space-4); margin-top:var(--space-4);">
+            <!-- Advanced Filter Button -->
+            <button id="toggle-filters-btn" class="btn btn-outline" style="padding:var(--space-2) var(--space-4);">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" style="width:20px;height:20px;">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+                </svg>
+                فلتر
+            </button>
+
+            <!-- Sorting Dropdown -->
+            <select id="sort-select" style="min-width:150px; padding:var(--space-2) var(--space-4);">
+                <option value="date">الأحدث</option>
+                <option value="price-asc">السعر: من الأقل للأعلى</option>
+                <option value="price-desc">السعر: من الأعلى للأقل</option>
+                <option value="popularity">الأكثر مبيعاً</option>
+            </select>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:var(--space-8); position:relative;">
+
+        <!-- Sidebar Filters (Collapsible on mobile) -->
+        <aside id="filters-sidebar" class="filters-sidebar" style="width:250px; flex-shrink:0;">
+            <div style="margin-bottom:var(--space-6);">
+                <h4 style="font-size:var(--text-base);">الفئة</h4>
+                <ul style="list-style:none; padding:top:var(--space-2);">
+                    <li style="margin-bottom:var(--space-2);"><label><input type="radio" name="cat" value="all" checked>
+                            الكل</label></li>
+                    <li style="margin-bottom:var(--space-2);"><label><input type="radio" name="cat" value="men">
+                            رجالي</label></li>
+                    <li style="margin-bottom:var(--space-2);"><label><input type="radio" name="cat" value="women">
+                            حريمي</label></li>
+                </ul>
+            </div>
+
+            <div style="margin-bottom:var(--space-6);">
+                <h4 style="font-size:var(--text-base);">نطاق السعر</h4>
+                <div style="display:flex; gap:var(--space-2); align-items:center; margin-top:var(--space-2);">
+                    <input type="number" id="min-price" placeholder="من" class="en-num" style="padding:var(--space-1);">
+                    <span>-</span>
+                    <input type="number" id="max-price" placeholder="إلى" class="en-num"
+                        style="padding:var(--space-1);">
+                </div>
+            </div>
+
+            <button id="apply-filters-btn" class="btn btn-primary w-full" style="padding:var(--space-2);">تطبيق</button>
+        </aside>
+
+        <!-- Product Grid -->
+        <main style="flex:1;">
+            <div id="products-grid" class="product-grid">
+                <!-- Skeletons -->
+                ${Array(8).fill(0).map(() => `
+                <div class="product-card skeleton" style="border:none; box-shadow:none;">
+                    <div class="skeleton-img"></div>
+                    <div style="padding:var(--space-4)">
+                        <div class="skeleton-text" style="width:60%;"></div>
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-text" style="width:40%; height:1.2rem; margin-top:1rem;"></div>
+                    </div>
+                </div>
+                `).join('')}
+            </div>
+
+            <!-- Load More Container -->
+            <div class="mt-8 text-center" id="load-more-container" style="display:none;">
+                <button id="load-more-btn" class="btn btn-outline" style="min-width:200px;">عرض المزيد</button>
+            </div>
+        </main>
+
+    </div>
+</div>
+
+<style>
+    @media (max-width: 768px) {
+        .filters-sidebar {
+            display: none;
+            position: absolute;
+            background: var(--clr-surface);
+            top: 0;
+            right: 0;
+            z-index: 10;
+            box-shadow: var(--shadow-lg);
+            padding: var(--space-4);
+            border-radius: var(--radius-md);
+        }
+
+        .filters-sidebar.active {
+            display: block;
+        }
+    }
+</style>
+
+<script>
+    import api from '../js/api.js';
+    import ProductCard, { initLazyLoading } from '../components/product-card.js';
+
+    (async function initProductsPage() {
+        const grid = document.getElementById('products-grid');
+        const countLabel = document.getElementById('products-count');
+
+        try {
+            // URL params for filtering
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category');
+
+            let queryOptions = { per_page: 12 };
+            // In a real Woo setup, map category slugs to Category IDs
+            // For now, if category is present, add it to UI title 
+            if (category === 'men') {
+                document.getElementById('page-title').innerText = 'أزياء رجالي';
+            } else if (category === 'women') {
+                document.getElementById('page-title').innerText = 'أزياء حريمي';
+            }
+
+            const products = await api.getProducts(queryOptions);
+
+            if (products && products.length > 0) {
+                grid.innerHTML = products.map(p => ProductCard(p)).join('');
+                countLabel.innerText = `${products.length} منتجات`;
+                initLazyLoading();
+                document.getElementById('load-more-container').style.display = 'block';
+            } else {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:var(--space-12);"><p>لم يتم العثور على منتجات مطابقة.</p></div>';
+                countLabel.innerText = '0 منتجات';
+            }
+
+            // Toggle filters on mobile
+            document.getElementById('toggle-filters-btn').addEventListener('click', () => {
+                const sidebar = document.getElementById('filters-sidebar');
+                sidebar.classList.toggle('active');
+            });
+
+        } catch (error) {
+            console.error('Products List Error:', error);
+            if (grid) grid.innerHTML = `<div style="grid-column: 1/-1; color:var(--clr-error); padding:var(--space-8);">حدث خطأ أثناء تحميل المنتجات. يرجى المحاولة مرة أخرى.</div>`;
+        }
+    })();
+</script>

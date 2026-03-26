@@ -1,0 +1,183 @@
+/**
+ * Page Transitions — CSS + View Transitions API
+ * File: src/assets/css/transitions.css
+ *
+ * Two-track approach:
+ *   1. View Transitions API (Chrome 111+) — native, smooth, zero JS overhead
+ *   2. CSS class-based fallback            — works everywhere else
+ */
+
+/* ═══════════════════════════════════════════════════════════════
+   TRACK 1 — View Transitions API
+   The browser pairs ::view-transition-old and ::view-transition-new
+   automatically when startViewTransition() is called in Router.js
+═══════════════════════════════════════════════════════════════ */
+@keyframes vt-slide-out {
+    from { opacity: 1;  transform: translateY(0)     scale(1);    }
+    to   { opacity: 0;  transform: translateY(-12px) scale(.98);  }
+}
+@keyframes vt-slide-in {
+    from { opacity: 0;  transform: translateY(16px)  scale(.99);  }
+    to   { opacity: 1;  transform: translateY(0)     scale(1);    }
+}
+
+::view-transition-old(root) {
+    animation: vt-slide-out 200ms var(--ease-in-out, ease) both;
+}
+::view-transition-new(root) {
+    animation: vt-slide-in  350ms var(--ease-out, ease)    both;
+    animation-delay: 180ms;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TRACK 2 — CSS class fallback (used by Router.js on older browsers)
+═══════════════════════════════════════════════════════════════ */
+
+/* LEAVING: applied to outgoing view, removed after animationend */
+.page-exit {
+    animation: page-exit-anim 220ms var(--ease-in-out, ease) both;
+}
+@keyframes page-exit-anim {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateY(-10px) scale(.99); }
+}
+
+/* ENTERING: applied to incoming view wrapper */
+.page-enter {
+    animation: page-enter-anim 380ms var(--ease-out, ease) both;
+}
+@keyframes page-enter-anim {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STAGGERED CHILD ANIMATIONS
+   Apply .stagger-children to a grid/list; direct children animate in sequence.
+═══════════════════════════════════════════════════════════════ */
+.stagger-children > * {
+    animation: fade-up .5s var(--ease-out, ease) both;
+}
+.stagger-children > *:nth-child(1)  { animation-delay:  30ms; }
+.stagger-children > *:nth-child(2)  { animation-delay:  80ms; }
+.stagger-children > *:nth-child(3)  { animation-delay: 130ms; }
+.stagger-children > *:nth-child(4)  { animation-delay: 180ms; }
+.stagger-children > *:nth-child(5)  { animation-delay: 230ms; }
+.stagger-children > *:nth-child(6)  { animation-delay: 280ms; }
+.stagger-children > *:nth-child(7)  { animation-delay: 330ms; }
+.stagger-children > *:nth-child(8)  { animation-delay: 380ms; }
+.stagger-children > *:nth-child(n+9) { animation-delay: 420ms; }
+
+/* ═══════════════════════════════════════════════════════════════
+   SCROLL-TRIGGERED REVEAL
+   Elements with .reveal start invisible; IntersectionObserver
+   (Microinteractions.js) adds .revealed to trigger the animation.
+═══════════════════════════════════════════════════════════════ */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .6s var(--ease-out, ease), transform .6s var(--ease-out, ease);
+    will-change: opacity, transform;
+}
+.reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Directional variants */
+.reveal-left  { transform: translateX(-24px); }
+.reveal-right { transform: translateX(24px);  }
+.reveal-scale { transform: scale(.94); }
+.reveal-left.revealed,
+.reveal-right.revealed,
+.reveal-scale.revealed { transform: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   DRAWER TRANSITIONS (Cart, Mobile menu)
+═══════════════════════════════════════════════════════════════ */
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 200;
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+.drawer-overlay.open { opacity: 1; }
+
+.drawer {
+    position: fixed;
+    top: 0;
+    inset-inline-end: 0;
+    height: 100%;
+    width: min(420px, 92vw);
+    background: var(--clr-surface);
+    box-shadow: -12px 0 40px rgba(0,0,0,.15);
+    z-index: 201;
+    transform: translateX(110%);
+    transition: transform .4s var(--ease-out, ease);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+[dir="rtl"] .drawer {
+    inset-inline-end: auto;
+    inset-inline-start: 0;
+    transform: translateX(-110%);
+}
+.drawer.open { transform: translateX(0); }
+
+.drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-5) var(--space-6);
+    border-bottom: 1px solid var(--clr-border);
+    position: sticky;
+    top: 0;
+    background: var(--clr-surface);
+    z-index: 1;
+}
+.drawer-title { font-size: var(--text-lg); font-weight: 700; }
+.drawer-body  { flex: 1; padding: var(--space-6); }
+.drawer-footer {
+    padding: var(--space-5) var(--space-6);
+    border-top: 1px solid var(--clr-border);
+    background: var(--clr-surface);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════════════════════ */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal-content {
+    background: var(--clr-surface);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-2xl);
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(.93) translateY(16px);
+    transition: transform .35s var(--ease-spring, ease), opacity .25s ease;
+    opacity: 0;
+}
+.modal-overlay.open .modal-content { transform: scale(1) translateY(0); opacity: 1; }

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مساعد ستور أنيق</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&family=Outfit:wght@400;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --clr-bg: #FFFFFF;
+            --clr-text: #1A1A1A;
+            --clr-text-muted: #666666;
+            --clr-accent: #0f172a;
+            --clr-accent-light: #334155;
+            --clr-user-msg: #f1f5f9;
+            --clr-bot-msg: #e2e8f0;
+            --font-ar: 'Cairo', sans-serif;
+            --radius-md: 8px;
+            --radius-lg: 16px;
+        }
+
+        /* Essential Reset for Chatbot iframe */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-ar);
+            background-color: var(--clr-bg);
+            color: var(--clr-text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 14px;
+        }
+
+        /* Chat Area */
+        #chat-window {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        /* Message Bubbles */
+        .msg {
+            max-width: 85%;
+            padding: 10px 14px;
+            line-height: 1.5;
+            position: relative;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        .msg.bot {
+            align-self: flex-start;
+            background-color: var(--clr-bot-msg);
+            color: var(--clr-text);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 var(--radius-lg);
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            background-color: var(--clr-accent);
+            color: white;
+            border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 0;
+        }
+
+        /* Suggestions Pills */
+        .suggestions-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 0 16px 12px 16px;
+        }
+
+        .suggestion-pill {
+            background: transparent;
+            border: 1px solid var(--clr-accent);
+            color: var(--clr-accent);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .suggestion-pill:hover {
+            background: var(--clr-accent);
+            color: white;
+        }
+
+        /* Input Area */
+        #input-area {
+            display: flex;
+            padding: 12px 16px;
+            border-top: 1px solid #E5E7EB;
+            background: var(--clr-bg);
+            gap: 8px;
+            align-items: center;
+        }
+
+        #chat-input {
+            flex: 1;
+            border: 1px solid #E5E7EB;
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        #chat-input:focus {
+            border-color: var(--clr-accent);
+        }
+
+        #send-btn {
+            background: var(--clr-accent);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        #send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        #send-btn:disabled {
+            background: #CBD5E1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Typing Indicator */
+        .typing {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: var(--clr-bot-msg);
+            border-radius: var(--radius-lg);
+            width: fit-content;
+            align-self: flex-start;
+            margin-bottom: 12px;
+            display: none;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--clr-text-muted);
+            border-radius: 50%;
+            animation: typingWave 1.4s infinite ease-in-out both;
+        }
+
+        .dot:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes typingWave {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="chat-window">
+        <!-- Messages will be injected here -->
+        <div class="msg bot" style="animation: none;">جارِ التحميل...</div>
+    </div>
+
+    <div id="typing-indicator" class="typing">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <!-- Quick replies -->
+    <div class="suggestions-container" id="suggestions">
+        <button class="suggestion-pill">كيف أعرف مقاسي؟</button>
+        <button class="suggestion-pill">أين أجد طلباتي؟</button>
+        <button class="suggestion-pill">رشح لي ملابس</button>
+    </div>
+
+    <form id="input-area">
+        <input type="text" id="chat-input" placeholder="اكتب سؤالك هنا..." autocomplete="off">
+        <button type="submit" id="send-btn" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor" style="width:20px;height:20px; transform: rotate(180deg) translateX(-2px);">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            </svg>
+        </button>
+    </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chatWindow = document.getElementById('chat-window');
+            const inputForm = document.getElementById('input-area');
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+            const typingIndicator = document.getElementById('typing-indicator');
+            const suggestionsDiv = document.getElementById('suggestions');
+
+            let botData = null;
+
+            // Load Local Static Data
+            fetch('./chatbot-data.json')
+                .then(res => res.json())
+                .then(data => {
+                    botData = data;
+                    chatWindow.innerHTML = ''; // clear loading
+                    const greeting = data.greetings[Math.floor(Math.random() * data.greetings.length)];
+                    addMessage(greeting, 'bot');
+                })
+                .catch(err => {
+                    chatWindow.innerHTML = '';
+                    addMessage('عذراً، لا يمكنني الاتصال بالخادم حالياً. حاول لاحقاً.', 'bot');
+                });
+
+            // Handle Input State
+            chatInput.addEventListener('input', () => {
+                sendBtn.disabled = chatInput.value.trim().length === 0;
+            });
+
+            // Handle Quick Replies
+            suggestionsDiv.addEventListener('click', (e) => {
+                if (e.target.classList.contains('suggestion-pill')) {
+                    const text = e.target.innerText;
+                    chatInput.value = text;
+                    sendBtn.disabled = false;
+                    inputForm.dispatchEvent(new Event('submit'));
+                }
+            });
+
+            // Form Submit
+            inputForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = chatInput.value.trim();
+                if (!text) return;
+
+                addMessage(text, 'user');
+                chatInput.value = '';
+                sendBtn.disabled = true;
+
+                // Show typing, hide suggestions temporarily
+                typingIndicator.style.display = 'flex';
+                suggestionsDiv.style.opacity = '0.5';
+                suggestionsDiv.style.pointerEvents = 'none';
+                chatWindow.appendChild(typingIndicator); // push to bottom
+                scrollToBottom();
+
+                // ------------------------------------------------------------------
+                // ⬇️ AI BACKEND INTEGRATION POINT ⬇️
+                // ------------------------------------------------------------------
+                // TO CONNECT TO A REAL AI BACKEND:
+                // 1. Comment out the `processLocalMockLogic(text)` call below.
+                // 2. Uncomment the `fetch` block.
+                // 3. Update the API URL and authorization headers.
+
+                /*
+                fetch('https://your-ai-backend.com/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer YOUR_KEY' },
+                    body: JSON.stringify({ message: text, user_id: 'local_session' })
+                })
+                .then(res => res.json())
+                .then(data => respondSuccess(data.reply))
+                .catch(err => respondSuccess("عذراً، حدث خطأ في النظام."));
+                */
+
+                // ------------------------------------------------------------------
+                // DEFAULT MOCK LOGIC (Fallback if no backend)
+                // ------------------------------------------------------------------
+                setTimeout(() => {
+                    processLocalMockLogic(text);
+                }, 1000 + Math.random() * 1000); // simulate 1-2s delay
+
+            });
+
+            function processLocalMockLogic(text) {
+                if (!botData) return respondSuccess("جار تهيئة المساعد...");
+
+                const lowerText = text.toLowerCase();
+                let reply = null;
+
+                // 1. Check Regex Triggers (Actionable)
+                // Size regex: "طولي 180 وزني 80"
+                const sizeMatch = lowerText.match(/طول[ي\s]*(\d+)[^0-9]*وزن[ي\s]*(\d+)/i) || lowerText.match(/(\d+)\s*سم.*\s*(\d+)\s*ك[يلو]*جم/i);
+                if (sizeMatch) {
+                    const h = parseInt(sizeMatch[1]);
+                    const w = parseInt(sizeMatch[2]);
+                    const bmi = w / (h / 100);
+                    let rec = 'M';
+                    if (bmi > 90) rec = 'XL';
+                    else if (bmi > 75) rec = 'L';
+                    else if (bmi < 50) rec = 'S';
+
+                    reply = `بناءً على حساباتي السريعة، المقاس الأنسب لك هو **${rec}**. هل تريدني أن أرشح لك منتجات بهذا المقاس؟`;
+                }
+
+                // Order Tracking regex: "طلب 4412"
+                const orderMatch = lowerText.match(/طلب\s*(\d+)/) || lowerText.match(/رقم\s*(\d+)/);
+                if (!reply && orderMatch) {
+                    reply = `جاري التحقق من الطلب رقم ${orderMatch[1]}... أرجو التوجه لصفحة "تتبع الطلب" من القائمة السفلية وإدخال الإيميل للحماية.`;
+                }
+
+                // 2. Check Intent Keywords
+                if (!reply) {
+                    for (const [intentName, intentData] of Object.entries(botData.intents)) {
+                        const matched = intentData.keywords.some(kw => lowerText.includes(kw));
+                        if (matched) {
+                            reply = intentData.response;
+                            break;
+                        }
+                    }
+                }
+
+                // 3. Fallback
+                if (!reply) {
+                    reply = botData.fallbacks[Math.floor(Math.random() * botData.fallbacks.length)];
+                }
+
+                respondSuccess(reply);
+            }
+
+            function respondSuccess(msgText) {
+                typingIndicator.style.display = 'none';
+                suggestionsDiv.style.opacity = '1';
+                suggestionsDiv.style.pointerEvents = 'auto';
+
+                addMessage(formatMarkdownLike(msgText), 'bot');
+            }
+
+            function addMessage(htmlContent, sender) {
+                const div = document.createElement('div');
+                div.className = `msg ${sender}`;
+                div.innerHTML = htmlContent;
+                chatWindow.appendChild(div);
+                scrollToBottom();
+
+                // Save history to LS here if needed
+            }
+
+            function scrollToBottom() {
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }
+
+            // Simple bolding formatter for mock responses "**text**" -> "<strong>text</strong>"
+            function formatMarkdownLike(text) {
+                return text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            }
+        });
+    </script>
+</body>
+
+</html>

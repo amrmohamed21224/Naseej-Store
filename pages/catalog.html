@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="تسوق أحدث صيحات الموضة من نسيج — فساتين، قمصان، بناطيل وأحذية">
+    <title>نسيج | كتالوج المنتجات</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="/src/assets/css/design-system.css">
+    <link rel="stylesheet" href="/src/assets/css/transitions.css">
+    <style>
+        /* ══════════════════════════════════════════════════════════
+           CATALOG — scoped styles
+        ══════════════════════════════════════════════════════════ */
+
+        /* ── Toolbar row ─────────────────────────────────────── */
+        .catalog-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 1px solid var(--clr-border);
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.75rem;
+            gap: 1.25rem;
+        }
+        .catalog-title-block h1 {
+            margin: 0 0 .2rem;
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-brand);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .catalog-title-block p {
+            margin: 0;
+            color: var(--clr-text-muted);
+            font-size: .85rem;
+        }
+        .catalog-controls {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            flex-wrap: wrap;
+        }
+
+        /* ── Gender pills ────────────────────────────────────── */
+        .gender-pills {
+            display: flex;
+            gap: .4rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .gender-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .45rem 1.1rem;
+            border-radius: var(--radius-full);
+            border: 1.5px solid var(--clr-border);
+            background: transparent;
+            color: var(--clr-text-muted);
+            font-family: inherit;
+            font-size: .85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--t-fast);
+        }
+        .gender-pill:hover {
+            border-color: var(--clr-accent);
+            color: var(--clr-accent);
+            background: var(--clr-hover-bg);
+        }
+        .gender-pill.active {
+            background: var(--clr-accent);
+            border-color: var(--clr-accent);
+            color: var(--clr-bg);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        [data-theme="dark"] .gender-pill.active {
+            color: #0a0a0a;
+        }
+
+        /* ── Search box ──────────────────────────────────────── */
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-box .search-icon {
+            position: absolute;
+            inset-inline-start: .85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--clr-text-muted);
+            pointer-events: none;
+            display: flex;
+            line-height: 1;
+        }
+        .search-box input {
+            padding-block: .6rem;
+            padding-inline: 2.5rem 1rem;
+            border-radius: var(--radius-full);
+            border: 1.5px solid var(--clr-border);
+            background: var(--clr-surface);
+            color: var(--clr-text-main);
+            font-family: inherit;
+            font-size: .88rem;
+            min-width: 200px;
+            outline: none;
+            transition: border-color var(--t-fast), box-shadow var(--t-fast);
+        }
+        .search-box input:focus {
+            border-color: var(--clr-accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .search-box input::placeholder { color: var(--clr-text-muted); }
+
+        /* ── Sort dropdown ───────────────────────────────────── */
+        .sort-wrap { position: relative; }
+
+        .sort-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .6rem 1rem;
+            background: var(--clr-surface);
+            border: 1.5px solid var(--clr-border);
+            border-radius: var(--radius-full);
+            color: var(--clr-text-main);
+            font-family: inherit;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: border-color var(--t-fast), box-shadow var(--t-fast);
+            user-select: none;
+        }
+        .sort-trigger:hover,
+        .sort-trigger[aria-expanded="true"] {
+            border-color: var(--clr-accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .sort-trigger .caret {
+            display: flex;
+            align-items: center;
+            color: var(--clr-text-muted);
+            flex-shrink: 0;
+            transition: transform var(--t-fast);
+        }
+        .sort-trigger[aria-expanded="true"] .caret { transform: rotate(180deg); }
+
+        .sort-panel {
+            display: none;
+            position: absolute;
+            top: calc(100% + .5rem);
+            inset-inline-start: 0;
+            min-width: 190px;
+            background: var(--clr-surface);
+            border: 1.5px solid var(--clr-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            z-index: 300;
+            box-shadow: 0 12px 40px rgba(0,0,0,.3);
+            animation: panel-in .16s var(--ease-out) both;
+        }
+        .sort-panel.open { display: block; }
+
+        @keyframes panel-in {
+            from { opacity:0; transform:translateY(-6px) scale(.97); }
+            to   { opacity:1; transform:translateY(0) scale(1); }
+        }
+
+        .sort-opt {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .75rem;
+            padding: .72rem 1rem;
+            font-size: .88rem;
+            font-weight: 500;
+            color: var(--clr-text-muted);
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: inherit;
+            font-family: inherit;
+            white-space: nowrap;
+            transition: background var(--t-fast), color var(--t-fast);
+        }
+        .sort-opt + .sort-opt {
+            border-top: 1px solid color-mix(in srgb, var(--clr-border) 50%, transparent);
+        }
+        .sort-opt:hover {
+            background: var(--clr-hover-bg);
+            color: var(--clr-hover-text);
+        }
+        [data-theme="dark"] .sort-opt:hover {
+            background: rgba(99,102,241,.15);
+            color: var(--clr-accent-light);
+        }
+        .sort-opt.active {
+            color: var(--clr-accent);
+            font-weight: 700;
+            background: var(--clr-surface-2);
+        }
+        .sort-opt .chk { flex-shrink:0; opacity:0; color:var(--clr-accent); transition:opacity var(--t-fast); }
+        .sort-opt.active .chk { opacity:1; }
+
+        /* ── Responsive ──────────────────────────────────────── */
+        @media (max-width: 640px) {
+            .catalog-toolbar { flex-direction: column; align-items: stretch; }
+            .catalog-controls { justify-content: flex-start; }
+            .search-box input { min-width: 0; width: 100%; }
+        }
+
+        /* ── Pagination ──────────────────────────────────────── */
+        .catalog-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .4rem;
+            margin-top: 2.5rem;
+            padding-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .pag-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+            padding: 0 .5rem;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--clr-border);
+            background: var(--clr-surface);
+            color: var(--clr-text-muted);
+            font-family: var(--font-en, 'Outfit', sans-serif);
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--t-fast);
+        }
+        .pag-btn:hover:not(.disabled):not(.active) {
+            border-color: var(--clr-accent);
+            color: var(--clr-accent);
+            background: var(--clr-hover-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+        .pag-btn.active {
+            background: var(--clr-accent);
+            border-color: var(--clr-accent);
+            color: #fff;
+            box-shadow: 0 4px 16px var(--accent-glow);
+            transform: scale(1.05);
+        }
+        [data-theme="dark"] .pag-btn.active { color: #0a0a0a; }
+        .pag-btn.disabled {
+            opacity: .35;
+            cursor: not-allowed;
+        }
+        .pag-dots {
+            color: var(--clr-text-muted);
+            font-size: 1rem;
+            padding: 0 .3rem;
+            user-select: none;
+        }
+        .pag-info {
+            margin: 0;
+            margin-inline-start: 1rem;
+            font-size: .8rem;
+            color: var(--clr-text-muted);
+            white-space: nowrap;
+        }
+        @media (max-width: 480px) {
+            .pag-btn { min-width: 36px; height: 36px; font-size: .8rem; }
+            .pag-info { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="header"></div>
+
+<main class="container" style="min-height:70vh; padding-block:2.5rem;">
+
+    <!-- ── Toolbar ─────────────────────────────────────────────── -->
+    <div class="catalog-toolbar">
+        <div class="catalog-title-block">
+            <h1 id="page-title">جميع المنتجات</h1>
+            <p id="products-count">جارِ التحميل...</p>
+        </div>
+
+        <div class="catalog-controls">
+            <!-- Search -->
+            <div class="search-box">
+                <span class="search-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                </span>
+                <input type="search" id="search-input"
+                       placeholder="ابحث عن منتج..."
+                       autocomplete="off" aria-label="بحث">
+            </div>
+
+            <!-- Sort dropdown -->
+            <div class="sort-wrap">
+                <button id="sort-trigger" class="sort-trigger" type="button"
+                        aria-haspopup="listbox" aria-expanded="false" aria-controls="sort-panel">
+                    <span id="sort-label">الأحدث</span>
+                    <span class="caret" aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2.5"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"/>
+                        </svg>
+                    </span>
+                </button>
+
+                <div id="sort-panel" class="sort-panel" role="listbox">
+                    <button class="sort-opt active" data-value="date" role="option">
+                        الأحدث
+                        <span class="chk">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                    </button>
+                    <button class="sort-opt" data-value="popularity" role="option">
+                        الأكثر مبيعاً
+                        <span class="chk">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                    </button>
+                    <button class="sort-opt" data-value="price" role="option">
+                        السعر: الأقل أولاً
+                        <span class="chk">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                    </button>
+                    <button class="sort-opt" data-value="price-desc" role="option">
+                        السعر: الأعلى أولاً
+                        <span class="chk">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Gender Filter Pills ─────────────────────────────────── -->
+    <div class="gender-pills" role="group" aria-label="فلتر النوع">
+        <button class="gender-pill active" data-gender="all" type="button">
+            🛍️ الكل
+        </button>
+        <button class="gender-pill" data-gender="men" type="button">
+            👔 رجالي
+        </button>
+        <button class="gender-pill" data-gender="women" type="button">
+            👗 حريمي
+        </button>
+    </div>
+
+    <!-- ── Product Grid ────────────────────────────────────────── -->
+    <div id="catalog-grid" class="product-grid">
+        <!-- Skeletons injected by catalog.js -->
+    </div>
+
+    <!-- ── Pagination ──────────────────────────────────────────── -->
+    <nav id="catalog-pagination" class="catalog-pagination" aria-label="تصفح الصفحات"></nav>
+
+</main>
+
+<div id="footer"></div>
+
+<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/pages/catalog.js"></script>
+</body>
+</html>
