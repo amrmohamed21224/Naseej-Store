@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
         link.type = 'image/jpeg';
         document.head.appendChild(link);
     }
-    link.href = '/assets/images/logo.jpg';
+    link.href = '/assets/images/logo.JPG';
     // ───────────────────────────────
 
     mountHeader();

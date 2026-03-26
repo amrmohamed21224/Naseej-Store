@@ -38,7 +38,7 @@ function _buildNav() {
 
             <!-- Logo -->
             <a href="/pages/index.html" class="logo" style="display:flex;align-items:center;gap:.5rem;transition:transform var(--t-spring);" aria-label="نسيج — الرئيسية">
-                <img src="/assets/images/logo.jpg" alt="نسيج" style="height: 48px; width: auto; object-fit: contain; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);">
+                <img src="/assets/images/logo.JPG" alt="نسيج" style="height: 48px; width: auto; object-fit: contain; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);">
                 <span style="font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 1.8rem; letter-spacing: -0.02em; background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">نسيج</span>
             </a>
 

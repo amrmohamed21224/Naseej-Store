@@ -75,7 +75,7 @@ export function mountChatbot() {
 
         <!-- FAB button -->
         <button id="chat-fab" aria-label="فتح المساعد الذكي" title="المساعد الذكي">
-            <img src="/assets/images/logo.jpg" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+            <img src="/assets/images/logo.JPG" alt="Logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
             <span id="chat-unread" class="chat-unread" style="display:none">1</span>
         </button>
 
@@ -85,7 +85,7 @@ export function mountChatbot() {
             <div class="chat-header">
                 <div class="chat-header-info">
                     <div class="chat-avatar">
-                        <img src="/assets/images/logo.jpg" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+                        <img src="/assets/images/logo.JPG" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
                     </div>
                     <div>
                         <p class="chat-header-name">مساعد نسيج الذكي ✨</p>
