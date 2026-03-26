@@ -13,7 +13,7 @@ export function mountFooter() {
             <div class="footer-grid">
                 <div class="footer-col" style="max-width:300px;">
                     <a href="/pages/index.html" class="logo" style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem;transition:transform var(--t-spring);">
-                        <img src="/assets/images/logo.jpg" alt="نسيج" style="height:56px;width:auto;object-fit:contain;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);">
+                        <img src="/assets/images/logo.JPG" alt="نسيج" style="height:56px;width:auto;object-fit:contain;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);">
                         <span style="font-family: 'Cairo', sans-serif; font-weight: 900; font-size: 2.2rem; letter-spacing: -0.02em; background: var(--gradient-brand); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">نسيج</span>
                     </a>
                     <p style="font-size:.85rem;color:var(--clr-text-muted);line-height:1.7;">
